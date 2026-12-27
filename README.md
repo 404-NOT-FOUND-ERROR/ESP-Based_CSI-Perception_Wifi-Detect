@@ -1,96 +1,56 @@
-# ESP-Based CSI Perception & Wi-Fi Detection
+# DeskBot Perception · 喵伴主动感知
 
-[English](#english) | [简体中文](#简体中文)
+[English](README.en.md) · [架构](docs/ARCHITECTURE.md) · [性能实测](docs/BENCHMARKS.md) · [实验路线](docs/DEVELOPMENT_PLAN.zh-CN.md) · [运行测试](docs/TESTING.md)
 
-<a id="english"></a>
-## English
+你起身去倒水。回来时，喵伴抬了一下眼。隔壁同事从桌旁走过，它继续安静地待着。
 
-An experimental ESP32-S31 project for fixed-dock Wi-Fi CSI activity sensing and phone-hotspot RSSI trend research. It includes bounded capture components, offline validation and replay tools, simulated examples, and a staged plan for real-data and power evaluation.
+**一只没有摄像头的桌宠，怎么知道什么时候该回应？**
 
-### Start here
+这个仓库研究 ESP32-S3 头部与 ESP32-C61 底座如何配合。底座观察桌前有没有人，头部结合机身动作、触摸、语音和当前任务，决定是否发出一次无声抬眼的提议。
 
-- [Development roadmap](docs/DEVELOPMENT_PLAN.md): stages, estimated effort, dependencies, and exit criteria.
-- [简体中文完整路线](docs/DEVELOPMENT_PLAN.zh-CN.md): stage-by-stage work and acceptance signals.
-- [Architecture](docs/ARCHITECTURE.md): data flow, component boundaries, and integration contract.
-- [Power plan](docs/POWER_PLAN.md): bounded CSI windows and whole-device measurement.
-- [Reproduce desktop checks](docs/TESTING.md).
-- [Dated validation record](docs/VALIDATION.md).
-- [First real N1 export review](docs/FIELD_NOTES/2026-11-22-n1-run6.md).
-- [Open the simulated report](examples/report/report.html).
-- [Interactive stage map](docs/index.html): browse each phase, input requirement, and completion signal.
+[![七个桌前情境的离线回放。第五秒确认在场，喵伴提议抬眼](docs/assets/roadmap-desktop.png)](docs/index.html)
 
-### Current package
+### 先玩十秒
 
-| Area | Included | Evidence boundary |
+下载 [单文件回放](https://raw.githubusercontent.com/404-NOT-FOUND-ERROR/ESP-Based_CSI-Perception_Wifi-Detect/main/docs/index.html) 保存为 HTML，或在克隆后双击 [docs/index.html](docs/index.html)。试着把「回到桌前」切换为「冥想中」，将时间轴拖到第 5 秒。两次都确认有人，只有第一次抬眼。
+
+页面中的 7 个场景来自 [C11 示例](examples/desk_demo.c) 的模拟输出。每段 10 秒，共 147 个时间点。自动测试逐项比对 C 程序和网页数据。
+
+## 一次抬眼经过哪些判断
+
+| 位置 | 线索 | 交给下一步的结果 |
 | --- | --- | --- |
-| N1 hotspot | Bounded recorder and relative RSSI trend | First real export passed integrity checks; it has no movement labels, so walk-away performance remains unmeasured |
-| R1 CSI | S31 LLTF8 configuration adapter, bounded callback queue, JSONL encoder and quality analyzer | Host tests and fixed-SDK translation-unit checks in the source package; real payload layout and packet rate remain to be measured |
-| Offline review | HTML report for N1 JSON and R1 CSI JSONL | Browser-tested with simulated data |
-| Power-aware sensing | Design for CSI-off-by-default and bounded observation windows | Design only; no power-saving percentage is claimed |
+| 固定底座 · ESP32-C61 | [LD2402 毫米波](components/desk_radar/) | 解析串口读数，每秒最多发两份带序号和年龄的摘要 |
+| 旋转头部 · ESP32-S3 | [Wi-Fi CSI](components/desk_csi_s3/) | 限时提取 8 组功率，给每帧标注机身是否静稳 |
+| 头部应用 | 底座心跳、IMU、电机命令、触摸、对话和工具状态 | 判定读数是否可用，当前能否打招呼 |
+| [在场策略](components/desk_presence/) | 新鲜读数和交互上下文 | 输出未知、空置或在场，必要时提议抬眼一次 |
 
-All included capture files are synthetic fixtures and explicitly marked `simulated=true`. They test parsing, replay and presentation; they are not radio measurements. This repository delivers reusable components and research tools; application integration is stage 1 of the roadmap.
+初始策略等待连续空置 3 秒，再等连续有人 1.5 秒。触摸、对话、冥想优先。失联后回到未知，重连时已经坐在桌前的人不会被重复招呼。CSI 默认关闭，实验中只作辅助标记。
 
-### Development sequence
+## 为什么先测雷达
 
-```mermaid
-flowchart LR
-  A[Desktop fixtures and analyzers complete] --> B[Current integration and export contract]
-  B --> C[N1 labeled phone-hotspot trials]
-  B --> D[R1 CSI format and packet-rate trials]
-  C --> E[Offline detector comparison]
-  D --> E
-  E --> F[Bounded CSI observation windows]
-  F --> G[Power and coexistence comparison]
-  G --> H[Docked companion demo]
+[早期 CSI 实验](docs/BENCHMARKS.md)里，在一组按摆位校准的回放中，穿过热点与桌宠之间触发了 4/4 次，伸手和走过桌边各为 0/3。于是我们把问题拆开，让雷达观察桌前在场，再用相同片段检验无线变化能否减少误判。
+
+头部也有自己的预算。R1 冥想版在聆听中打开菜单时，内部空闲内存最低为 **24,823 B**，比项目底线多 **4,343 B**。所以每个候选都要同时检查语音、送屏和内存。[查看四组链接对照与实机记录](docs/BENCHMARKS.md) · [比较现场片段](tools/field_trials/)
+
+## 从源码运行
+
+需要 Python 3.10+ 和 C11 编译器。以下命令会编译组件、运行测试，并打印七个场景的结果。
+
+```sh
+python tools/test.py --cc gcc
+./.build/desk-demo
 ```
 
-![Interactive development roadmap](docs/assets/roadmap-desktop.png)
+Windows 可运行 `python tools/test.py --zig C:\tools\zig\zig.exe`，再运行 `.\.build\desk-demo.exe`。只读回放和证据核验可用 `python tools/test.py`。
 
-See the [full roadmap](docs/DEVELOPMENT_PLAN.md) for gates and estimates. Estimates are engineering effort, not calendar commitments; single-device access and real-data quality set the pace.
+## 研究进度
 
-### License
+- **可运行**　雷达协议、S3 特征提取、在场策略、离线回放与配对比较。组件各自提供 ESP-IDF 构建入口。[目标编译](docs/TARGETS.md)中，S3 三个组件各一份状态共 116 B，RV32 雷达发送状态 36 B。
+- **已测量**　[DeskBot-Hardware](https://github.com/404-NOT-FOUND-ERROR/DeskBot-Hardware) 的头部实机基线、历史 CSI 窗口和前期接收原型的链接开销。证据按版本分开保存。
+- **下一步**　核对底座 V1.0 的 H1 预留位，实测 LD2402 和装饰外壳，再做[四组功耗与共存实验](docs/POWER_PLAN.md)。
+- **早期无线研究**　[S31 CSI 与 N1 热点 RSSI](docs/RADIO_LAB.md) 保留原始格式、样例、工具和第一份现场记录。
 
-Repository documentation and project glue use the repository [MIT License](LICENSE). Imported radio components and their tests retain their Apache-2.0 SPDX notices; see [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt) and [source manifest](docs/source-manifest.json).
+[数据格式](docs/DATA_FORMATS.md) · [验证记录](docs/VALIDATION.md) · [参考与来源](docs/SOURCES.md)
 
----
-
-<a id="简体中文"></a>
-## 简体中文
-
-这是一个面向 ESP32-S31 的无线感知实验项目，研究两条能力：停靠时通过 Wi-Fi CSI 察觉环境活动，以及外出时用手机热点 RSSI 趋势辅助判断联系变远或恢复。仓库包含有界采集组件、离线校验与回放、模拟样例，以及逐阶段的真实数据和功耗验证路线。
-
-### 从这里开始
-
-- [开发管线](docs/DEVELOPMENT_PLAN.zh-CN.md)：每阶段预计投入、前置条件、技术路径和完成标准。
-- [可视化路线](docs/index.html)：逐步查看目标、前置条件和完成信号。
-- [软件架构](docs/ARCHITECTURE.md)：数据流、模块边界与集成约定。
-- [功耗方案](docs/POWER_PLAN.md)：CSI 限时观察和整机功耗测量。
-- [电脑端复现检查](docs/TESTING.md)。
-- [本轮验证记录](docs/VALIDATION.md)。
-- [第一份真机 N1 导出分析](docs/FIELD_NOTES/2026-11-22-n1-run6.md)。
-- [打开模拟数据报告](examples/report/report.html)。
-
-![N1 and R1 simulated replay report](docs/assets/report-desktop.png)
-
-*The report screenshot uses simulated data.*
-
-### 当前包含什么
-
-| 模块 | 仓库内容 | 证据边界 |
-| --- | --- | --- |
-| N1 热点 | 有界记录器和相对 RSSI 趋势 | 首份真机导出完整性通过；没有动作标签，走远/走近效果待测 |
-| R1 CSI | S31 LLTF8 配置适配、有界回调队列、JSONL 编码和质量分析 | 源码包包含电脑检查与固定 SDK 编译单元检查；真实载荷格式和包率待测 |
-| 离线报告 | 读取 N1 JSON 与 R1 CSI JSONL 的交互报告 | 已用模拟数据通过浏览器检查 |
-| 功耗感知 | CSI 默认关闭与限时观察设计 | 目前是设计，尚无省电百分比结论 |
-
-仓库内的采集文件均为模拟样例，并明确标注 `simulated=true`。它们用于检查解析、趋势回放和报告交互，不代表真实无线结果。本项目提供可移植组件与研究资料，完整应用接入按第 1 阶段推进。
-
-### 开发顺序
-
-电脑端工具和 N1 导出完整性检查已完成。首份真机 N1 记录没有动作标签；下一步按路线采集带标签的热点移动数据，并继续补齐 CSI 的运行采样与导出契约。真实数据质量通过后再比较算法、实现限时 CSI、测整机功耗与共存，最后接入停靠陪伴体验。
-
-完整阶段、时间估计和验收门槛见[开发管线](docs/DEVELOPMENT_PLAN.zh-CN.md)。时间是工程投入估算，不是日历承诺；进度取决于单台设备的测试窗口和真实数据质量。
-
-### 许可证
-
-仓库文档和项目辅助代码采用 [MIT License](LICENSE)。迁入的无线组件与测试保留 Apache-2.0 SPDX 标记，见 [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt) 与[源码清单](docs/source-manifest.json)。
+新组件与文档采用 [MIT](LICENSE)。原无线组件保留各文件的 SPDX 声明及 [Apache-2.0](LICENSES/Apache-2.0.txt) 许可。

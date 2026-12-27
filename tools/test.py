@@ -56,6 +56,18 @@ def main():
                     run(name, [binary])
                 return binary
 
+            radar = root / 'components/desk_radar'
+            presence = root / 'components/desk_presence'
+            s3 = root / 'components/desk_csi_s3'
+            flags += ['-I' + str(path / 'include') for path in (radar, presence, s3)]
+            build('desk-radar', [radar / 'desk_radar.c', radar / 'host/test_radar.c'])
+            build('desk-presence', [presence / 'desk_presence.c', presence / 'host/test_presence.c'])
+            build('desk-csi-s3', [s3 / 'desk_csi_s3.c', s3 / 'host/test_csi_s3.c'])
+            demo = build('desk-demo', [radar / 'desk_radar.c', presence / 'desk_presence.c',
+                                       root / 'examples/desk_demo.c'])
+            replay = output / 'desk-replay.json'
+            run('DeskBot replay', [demo, '--json'], replay)
+
             build('n1-core', [radio_dir / 'app_radio_probe.c', radio_dir / 'host/test_probe.c'])
             csi_binary = build('csi-core', [csi_dir / 'app_csi_probe.c', csi_dir / 'csi_json.c',
                                          csi_dir / 'csi_s31.c', csi_dir / 'host/test_csi.c'])
@@ -72,6 +84,10 @@ def main():
 
         run('CSI analyzer (11 tests)', [sys.executable, 'components/app_csi_probe/host/test_analyzer.py', csi])
         run('Offline review (23 tests)', [sys.executable, 'tools/radio_review/tests/test_review.py', hotspot, csi])
+        run('Paired field trials', [sys.executable, 'tools/field_trials/test_compare.py'])
+        run('Performance evidence', [sys.executable, 'docs/evidence/check.py'])
+        run('DeskBot scenarios', [sys.executable, 'tools/verify_replay.py'] +
+            ([replay] if c_command else []))
         run('Package links and provenance', [sys.executable, 'tools/verify_package.py'])
     except (OSError, RuntimeError) as error:
         results.append({'error': str(error)})

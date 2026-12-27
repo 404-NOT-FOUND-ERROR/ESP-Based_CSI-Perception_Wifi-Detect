@@ -1,38 +1,20 @@
-# Validation Record
+# 证据走到哪一步了
 
-Updated: 2026-11-22
+每个结果都有对应的输入，调策略时可以重走同一条路径。
 
-## Desktop package
+| 层级 | 这一轮的结果 | 复核入口 |
+| --- | --- | --- |
+| C11 组件 | 雷达解码、时间与序号、S3 帧筛选、运动资格、在场与交互抢占 | [主机检查](TESTING.md) |
+| 端到端模拟 | 7 段 × 21 个采样点。只有回座在 5,000 ms 提议抬眼 | [C 入口](../examples/desk_demo.c) · [网页核对](../tools/verify_replay.py) |
+| 浏览器 | 8 组验证，覆盖桌面与 390 px，零脚本错误、零外部请求 | [浏览器检查](../tools/check-browser.mjs) |
+| 配对方法 | 6 项单测。模拟的 6 个片段中 5 个完整，双方各命中 2/3 次，新增和损失各一次 | [样例与指标](../tools/field_trials/) |
+| 目标编译 | S3 三个对象 text 合计 1,834 B，底座 RV32 雷达对象 898 B | [工具链、栈帧与状态](TARGETS.md) |
+| 硬件历史 | 头部 R1 的 16 项操作，90 个内存采样点。独立的历史 CSI 试验及前期原型链接对照 | [实测记录](BENCHMARKS.md) · [汇总数据](evidence/deskbot-s3.json) |
 
-- N1 and CSI C cores compiled with Zig and warnings treated as errors.
-- Windows CSI queue accounting passed 20,000 concurrent offer attempts.
-- C-generated N1 and CSI fixtures passed the offline analyzers.
-- CSI analyzer: 11 tests passed. Offline review: 23 tests passed.
-- Package check: local links, 29 imported-file hashes, 2 fixture hashes,
-  embedded report data and 4 planned power-measurement rows passed.
-- Browser check: 8 groups passed at desktop and 390 px widths; no JavaScript
-  errors or external requests.
+**下一份现场证据**来自同一台喵伴装上 LD2402 后的[四组对照](POWER_PLAN.md)。要量出装壳后的感知范围、误打扰、静坐漏判、双核空闲、语音和送屏延迟。当前网页表达的是初始规则在模拟输入上的行为。
 
-## First real N1 export
+## 早期无线研究
 
-The [first device export review](FIELD_NOTES/2026-11-22-n1-run6.md) confirms 170
-valid observations over 88.207 seconds, no missed or overwritten reads, and
-zero historical replay mismatches. All observations are unmarked, so movement
-classification is pending. The raw capture stays local; the public field note
-contains aggregate results and its SHA-256.
+[首份 N1 现场导出](FIELD_NOTES/2026-11-22-n1-run6.md)在 88.207 秒内得到 170 个有效观测，漏读、覆盖与历史回放差异均为零。下一轮需要[补动作标签](N1_NEXT_CAPTURE.zh-CN.md)计算场景命中率。
 
-Repository fixtures remain synthetic and marked `simulated=true`. Real CSI,
-labeled movement detection, integrated coexistence and power measurements
-have their own acceptance gates.
-
-## Next evidence gate
-
-The next N1 step is [labeled movement collection](N1_NEXT_CAPTURE.zh-CN.md).
-For CSI, stage 1 in the [development plan](DEVELOPMENT_PLAN.zh-CN.md) still
-requires a fixed runtime/export contract from the integrating application.
-Record firmware/SDK, power source, run ID, packet counters and original-file
-hashes for every device window.
-
-Desktop verification is separate from target compilation, installation,
-runtime identity, RF measurement and human acceptance. The [power plan](POWER_PLAN.md)
-requires whole-device measurements before any energy-saving claim.
+保留原有的 29 份导入文件摘要、2 个模拟样例、11 项 CSI 分析测试、23 项离线复核测试和 Windows 的并发检查。详见[来源](SOURCES.md)和[早期工具](RADIO_LAB.md)。

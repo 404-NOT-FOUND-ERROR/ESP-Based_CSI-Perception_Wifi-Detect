@@ -1,9 +1,11 @@
-# Radio Lab collaboration
+# DeskBot Perception collaboration
 
 Read `docs/DEVELOPMENT_PLAN.md`, `docs/ARCHITECTURE.md` and `docs/POWER_PLAN.md`
-before extending this experiment. Keep raw capture provenance, schema versions,
+before extending this experiment. Use `docs/RADIO_LAB.md` for legacy S31 and N1 work. Keep raw capture provenance, schema versions,
 source hashes, input ownership and fixed SDK requirements explicit.
 
+- The C61 owns optional radar acquisition. The S3 owns interaction policy.
+  Keep the C demonstration and the offline viewer in sync with `tools/verify_replay.py`.
 - This is an experimental component/tool repository. The owning application
   controls its firmware version, Wi-Fi lifecycle, integration and device window.
 - Keep simulated fixtures labeled. Distinguish desktop checks, target compilation,

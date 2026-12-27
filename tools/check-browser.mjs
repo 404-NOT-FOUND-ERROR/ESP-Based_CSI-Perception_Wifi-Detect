@@ -21,25 +21,46 @@ async function check(name, action) { await action(); checks.push({ name, passed:
 async function fits() { assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); }
 try {
   await page.goto(pathToFileURL(path.join(root, 'docs/index.html')).href);
-  await check('nine stages and complete detail panels', async () => {
-    assert.equal(await page.locator('.stage').count(), 9);
-    assert.equal(await page.locator('.stage[aria-pressed=true] strong').textContent(), '集成与导出约定');
-    for (let i = 0; i < 9; i++) {
-      await page.locator('.stage').nth(i).click();
-      assert.equal(await page.locator('.stage[aria-pressed=true]').count(), 1);
-      assert.equal(await page.locator('#detail .section').count(), 3);
-      assert.match(await page.locator('#detail .status').textContent(), new RegExp('STAGE 0' + i));
+  await check('seven simulated scenes and state transitions', async () => {
+    await fits();
+    const trace=await page.locator('#trace').evaluate(node=>JSON.parse(node.textContent));
+    assert.equal(trace.simulated,true);
+    assert.equal(await page.locator('nav button').count(),7);
+    for(const [i,scene] of trace.scenes.entries()){
+      await page.locator('nav button').nth(i).click();
+      assert.equal(await page.locator('nav [aria-pressed=true]').count(),1);
+      assert.equal(await page.locator('.tick.hit').count(),i===0?1:0);
+      const timeline=await page.evaluate(()=>{
+        const slider=document.querySelector('#time');
+        return Array.from({length:21},(_,n)=>{
+          slider.value=n;slider.dispatchEvent(new Event('input'));
+          return ['state','action','radar'].map(id=>document.getElementById(id).textContent);
+        });
+      });
+      assert.deepEqual(timeline,scene.ticks.map(r=>[['未知','空置','在场'][r[2]],r[3]?'提议抬眼':'保持安静',['未知','无人','有人'][r[1]]]));
     }
   });
-  await check('desktop roadmap', async () => {
-    await fits(); await page.locator('.stage').nth(1).click();
-    await page.screenshot({ path: path.join(root, 'docs/assets/roadmap-desktop.png'), fullPage: true, animations: 'disabled' });
+  await check('desktop replay, pause and restart', async () => {
+    await page.locator('nav button').first().click();
+    await page.locator('#play').click();
+    await page.waitForFunction(()=>Number(document.querySelector('#time').value)>0);
+    await page.locator('#play').click();
+    assert.equal(await page.locator('#play').textContent(),'继续播放');
+    await page.locator('#play').click();
+    await page.locator('nav button').first().click();
+    assert.equal(await page.locator('#play').textContent(),'从头播放');
+    await page.mouse.move(0,0);await fits();
+    await page.screenshot({path:path.join(root,'docs/assets/roadmap-desktop.png'),fullPage:true,animations:'disabled'});
   });
-  await check('390px roadmap and keyboard activation', async () => {
-    await page.setViewportSize({ width: 390, height: 844 }); await fits();
-    await page.locator('.stage').nth(5).focus(); await page.keyboard.press('Enter');
-    assert.match(await page.locator('#detail h2').textContent(), /CSI/);
-    await page.screenshot({ path: path.join(output, 'roadmap-mobile.png'), fullPage: true, animations: 'disabled' });
+  await check('390px replay, keyboard and scrubber',async()=>{
+    await page.setViewportSize({width:390,height:844});
+    for(let i=0;i<7;i++){
+      await page.locator('nav button').nth(i).focus();await page.keyboard.press('Enter');await fits();
+    }
+    assert.equal(await page.locator('#csi').textContent(),'出现变化');
+    await page.locator('#time').focus();await page.keyboard.press('End');
+    assert.equal(await page.locator('#clock').textContent(),'10.0 s');
+    await page.screenshot({path:path.join(output,'replay-mobile.png'),fullPage:true,animations:'disabled'});
   });
   await page.goto(pathToFileURL(path.join(root, 'examples/report/report.html')).href);
   await check('standalone report and simulated provenance', async () => {
@@ -66,7 +87,7 @@ try {
     await page.locator('[role=tab]').first().click(); await page.locator('.report:visible summary').click();
     assert.match(await page.locator('.report:visible pre').textContent(), /sha256/);
     await page.locator('.report:visible summary').click(); await fits();
-    await page.screenshot({ path: path.join(root, 'docs/assets/report-desktop.png'), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: path.join(output, 'report-desktop.png'), fullPage: true, animations: 'disabled' });
   });
   await check('zero external requests and JavaScript errors', async () => {
     assert.deepEqual(requests, []); assert.deepEqual(errors, []);

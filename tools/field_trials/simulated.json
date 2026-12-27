@@ -1,0 +1,35 @@
+{
+  "schema": "deskbot.field-trials.v1",
+  "simulated": true,
+  "window_ms": 5000,
+  "trials": [
+    {
+      "id": "sit-down", "simulated": true, "truth": "arrival",
+      "duration_ms": 20000, "arrival_ms": 5000,
+      "radar_ms": [7300], "radar_csi_ms": [6700]
+    },
+    {
+      "id": "return", "simulated": true, "truth": "arrival",
+      "duration_ms": 20000, "arrival_ms": 7000,
+      "radar_ms": [], "radar_csi_ms": [9200]
+    },
+    {
+      "id": "enter-side", "simulated": true, "truth": "arrival",
+      "duration_ms": 20000, "arrival_ms": 8000,
+      "radar_ms": [9500], "radar_csi_ms": [13000]
+    },
+    {
+      "id": "empty-chair", "simulated": true, "truth": "quiet",
+      "duration_ms": 900000, "radar_ms": [20000], "radar_csi_ms": []
+    },
+    {
+      "id": "reading", "simulated": true, "truth": "quiet",
+      "duration_ms": 900000, "radar_ms": [], "radar_csi_ms": []
+    },
+    {
+      "id": "lost-link", "simulated": true, "truth": "quiet",
+      "duration_ms": 1800000, "radar_ms": [], "radar_csi_ms": null,
+      "reason": "CSI recording interrupted"
+    }
+  ]
+}

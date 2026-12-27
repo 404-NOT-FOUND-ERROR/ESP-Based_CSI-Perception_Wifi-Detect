@@ -1,5 +1,5 @@
-run_id,status,firmware_commit,supply_point,supply_voltage_v,host_battery_charge_state,ambient_conditions,scenario,duration_s,energy_wh,mean_power_w,peak_current_a,csi_on_ms,csi_off_ms,csi_actual_usable_pps,cpu_config,pm_lock_summary,wifi_ps,ap_dtim_ms,camera_stream,brightness_percent,volume_percent,wake_to_listen_ms,reply_start_ms,motion_trials,detected_trials,false_events,audio_result,display_result,control_result,notes
-P0-baseline,planned,,,,,,baseline,,,,,,,,,,,,,,,,,,,,,,,
-P1-on-demand,planned,,,,,,on-demand-loads,,,,,,,,,,,,,,,,,,,,,,,
-P2-dfs,planned,,,,,,dynamic-cpu-frequency,,,,,,,,,,,,,,,,,,,,,,,
-P3-wifi-sleep,planned,,,,,,idle-modem-sleep,,,,,,,,,,,,,,,,,,,,,,,
+run_id,status,head_commit,base_commit,head_sdk,base_sdk,source_sha256,supply_point,supply_voltage_v,host_battery_charge_state,ambient_conditions,shell_id,placement_id,scenario,duration_s,energy_wh,mean_power_w,peak_current_a,radar_mode,radar_valid_frames,csi_mode,csi_on_ms,csi_off_ms,csi_actual_usable_pps,csi_drops,cpu_config,pm_lock_summary,wifi_ps,ap_dtim_ms,brightness_percent,volume_percent,wake_to_listen_ms,reply_start_ms,display_p95_ms,min_internal_free_b,min_internal_low_b,min_largest_dma_b,min_free_psram_b,min_core0_idle_pct,min_core1_idle_pct,motion_trials,detected_trials,false_events,audio_result,display_result,control_result,notes
+P0,planned,,,,,,,,,,,,baseline,,,,,off,,disabled,,,,,,,,,,,,,,,,,,,,,,,,,,
+P1,planned,,,,,,,,,,,,radar,,,,,normal,,disabled,,,,,,,,,,,,,,,,,,,,,,,,,,
+P2,planned,,,,,,,,,,,,csi,,,,,off,,windowed,,,,,,,,,,,,,,,,,,,,,,,,,,
+P3,planned,,,,,,,,,,,,both,,,,,normal,,windowed,,,,,,,,,,,,,,,,,,,,,,,,,,

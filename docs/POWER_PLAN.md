@@ -1,42 +1,24 @@
-# Power-Aware Sensing
+# 算一算，抬眼一次的代价
 
-目标：待机时减少无需求工作；互动开始时保持语音、表情和控制响应。以下是待测策略，不代表已经省下某个百分比。
+同一张桌，同一块 S3 头部和 C61 底座，依次记录四种配置。每轮打乱顺序，保持供电、充电状态、热点、外壳、音量、亮度和观察时长一致。
 
-## Operating states
-
-| State | CSI | Camera | CPU / Wi-Fi intent |
+| 编号 | 雷达 | CSI | 要回答的问题 |
 | --- | --- | --- | --- |
-| Chat, photo Q&A, comfort or motor control | Off | Only for an active vision task | Keep the measured performance required by the interaction |
-| Docked idle | Off by default; optionally open a bounded attention window | Stop stream/inference when no owner needs frames | Reuse static display frames; retain the accepted wake path |
-| Follow or walk | Off in the first version | Vision supplies identity/direction | Keep control and posture timing; N1 RSSI is supporting context |
-| Explicit rest | Off | Off | Dimmest useful screen or screen off; consider sleep only with a tested wake source |
+| P0 | 断电 | 编译关闭 | 原有语音、表情和工具的基线 |
+| P1 | 正常上报 | 编译关闭 | 底座供电和头底通信多花多少 |
+| P2 | 断电 | 限时开窗 | 无线采样对语音和送屏的影响 |
+| P3 | 正常上报 | 限时开窗 | 两路并行时的额外代价 |
 
-## CSI strategies to compare
+P2 与 P3 重放相同的开窗时间表。另做编译开启、空闲、采样、停止清理四阶段的内存快照，记录 Wi-Fi 策略、CPU 配置与电源管理锁。先用相同日程比较资源，再测按需开窗的实际占空比。
 
-1. **Invitation-time attention window, preferred first:** open a fixed-dock observation window shortly before an agreed invitation; once activity is confirmed, stop radio observation and hand off to the camera/voice experience.
-2. **Periodic sampler, comparison only:** start with 6 s on / 24 s off (20% CSI uptime). Include settling, baseline rebuild and detection inside the six-second window. A short event entirely during the off interval can be missed.
-3. **Continuous capture:** use only for brief labeled data collection and an explicitly measured demo; it is not the default idle policy.
+## 供电
 
-After every CSI-off period, publish `unknown`. On resume verify source, channel, format and motion evidence, start a fresh run and rebuild the baseline. Compare detection latency and misses separately from the CSI-on percentage.
+用同一测量点记录整机输入电压、电流、峰值和积分能量。若头底分开供电，同步记录两路并标明电池充放电状态。记录仪器型号和采样率，抓取电机起动与扬声器同时工作的压降。[LD2402 默认版](https://www.hlktech.com/Goods-248.html)按 3.3 V 和典型 50 mA 折算约 0.165 W。整机增量用配对的 P1 与 P0 测得。
 
-## Whole-device sequence
+平均功率取 `3600 × 能量(Wh) / 时长(s)`。用 `P3 − P1` 观察增加 CSI 的代价，再与 `P2 − P0` 对照。比较相同负载下多轮的分布。
 
-1. Reduce work that has no active owner: CSI driver and optional ping traffic, camera stream/inference, repeated UI refresh and diagnostic logs.
-2. Measure the same interaction script as a baseline with the current always-ready Wi-Fi policy.
-3. Test dynamic CPU frequency alone. Request performance during audio encoding/decoding, vision inference, full expression playback and active control; release it afterward. Verify the S31-supported frequency configuration and runtime lock behavior.
-4. Test `WIFI_PS_MIN_MODEM` during docked idle as a separate change. Beacon/DTIM timing may delay voice, browser and CSI packet reception. Restore the low-latency mode before an attention window or interaction.
-5. Combine only individually useful settings, then repeat coexistence and power measurements.
+## 并发
 
-CPU frequency, Wi-Fi modem sleep and transmitter power affect different parts of the system; vary them independently. S31 light sleep/deep sleep are separate rest modes. A live voice session, USB connection or peripheral may keep parts of the system active; inspect actual runtime locks before promising sleep.
+逐轮跑 16 项工具操作、12 次表情、3 轮问答和 12 分钟冥想。将开窗、稳定采样和停止清理分别压在菜单、语音首字、续听和提醒结束附近。每秒记录双核空闲比例、内部堆低水位、最大 DMA 块、PSRAM、队列丢帧和有效 CSI 帧率。同步保留心跳、转头、送屏间隔 P95 与语音首写时间。逐项对照[已有实机基线和项目阈值](BENCHMARKS.md)。
 
-## Measurement protocol
-
-- Use a USB power analyzer that records energy and peak current. Later repeat at the battery input. A multimeter voltage reading alone does not measure average power.
-- Fix AP, signal level, screen brightness, volume, peripherals and script. Identify charge state, supply point and duration.
-- Run each condition at least 10 minutes. Record Wh or mAh, peak current, startup/baseline cost, CSI packet rate, missed/false events and voice/camera/control behavior.
-- Change one factor per comparison: CSI schedule, camera demand gating, CPU frequency, then Wi-Fi power-save. Keep a no-CSI baseline.
-- Complete voice checks (wake and reply delay), screen/voice checks, phone reconnection and motor timing before accepting a power setting.
-
-`CSI on-time / observation time` is the CSI duty fraction, not whole-device energy reduction. Report supply point and raw readings so future firmware revisions can be compared.
-
-An empty [measurement template](../examples/power-measurements.csv) is provided. Fill results only after the corresponding run.
+[CSV 模板](../examples/power-measurements.csv)中四行均为 planned。每个独立采集使用新编号，填入头底提交、SDK、测量点、采集摘要和结果。配套的时间序列放到 `data/local/`，场景效果按[独立片段](../tools/field_trials/)比较。

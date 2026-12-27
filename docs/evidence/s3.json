@@ -1,0 +1,57 @@
+{
+  "target": "s3",
+  "compiler": "xtensa-esp-elf-gcc.exe (crosstool-NG esp-14.2.0_20260121) 14.2.0",
+  "flags": [
+    "-std=c11",
+    "-Os",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-fstack-usage"
+  ],
+  "units": "bytes",
+  "objects": [
+    {
+      "component": "desk_csi_s3",
+      "text": 546,
+      "data": 0,
+      "bss": 0,
+      "state_type": "desk_csi_s3_t",
+      "state_bytes": 56,
+      "max_static_frame": 48,
+      "max_functions": [
+        "desk_csi_s3_open"
+      ],
+      "source_sha256": "f7143be88e51bd184def70d34167ed078e3ce3c9365ea4d0813a1caf6968d148",
+      "header_sha256": "977fb6781ad26cfa0e23f161cf570f7cc715f359a9de77561d94779c95841941"
+    },
+    {
+      "component": "desk_presence",
+      "text": 427,
+      "data": 0,
+      "bss": 0,
+      "state_type": "desk_presence_t",
+      "state_bytes": 48,
+      "max_static_frame": 48,
+      "max_functions": [
+        "desk_presence_step"
+      ],
+      "source_sha256": "ee00cb41c392da7c7da838a60de07f17fade22e72b6c9c77b80347b68a8788d3",
+      "header_sha256": "9402bc3c42b027d7d6cd2e9f2bc6a4dabf081813d3b83ff43f4f9aaf80bc2beb"
+    },
+    {
+      "component": "desk_radar",
+      "text": 861,
+      "data": 0,
+      "bss": 0,
+      "state_type": "desk_radar_rx_t",
+      "state_bytes": 12,
+      "max_static_frame": 64,
+      "max_functions": [
+        "desk_radar_read"
+      ],
+      "source_sha256": "124ca1a6fc3d3287ea4bd6a2bb6c35d3c73f55bce17a1a9cb6effbe6b1c56e42",
+      "header_sha256": "5a1f8d56c844357d996cf9b536ae7d6cbf00ef73816e19b0e29a9d9cb47ec976"
+    }
+  ]
+}

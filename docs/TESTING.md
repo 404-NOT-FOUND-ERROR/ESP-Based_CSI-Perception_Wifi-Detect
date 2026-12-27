@@ -1,67 +1,50 @@
-# Desktop Checks
+# 在电脑上重现一次回座
 
-电脑检查只验证源码、记录格式和报告交互。通过它不等于传感器已实测。
+下载仓库后双击 [index.html](index.html)。选「回到桌前」，在第 5 秒切换为「冥想中」。雷达和确认状态相同，动作由一次抬眼变成保持安静。
 
-## Requirements
+## 完整检查
 
-- Windows PowerShell 7 or Windows PowerShell 5.1.
-- Python 3.10+.
-- Zig 0.13+ available as `zig` on `PATH`, or pass an absolute path with `-ZigPath`.
-- The host concurrency test uses Windows threads. CSI target compilation additionally needs the owning Mosaico project's pinned ESP-IDF build database and toolchain.
+在仓库根目录运行。Python 3.10+，标准库。编译部分任选 GCC、Clang 或 Zig。
 
-## Run the core and offline tests
-
-From this repository root:
-
-```powershell
-pwsh .\tools\test.ps1 -ZigPath 'C:\tools\zig\zig.exe'
+```sh
+python tools/test.py --cc gcc
+./.build/desk-demo
 ```
 
-The script builds N1 and CSI C host tests into `.build/`, checks concurrent queue accounting, then runs CSI analyzer tests and N1/CSI report tests over included fixtures. All included captures are synthetic.
-
-On Linux or macOS with a C11 compiler, run `python tools/test.py --cc gcc`
-or `--cc clang`. This runs the portable cores and Python checks; the Windows
-thread-accounting check runs on Windows. The GitHub workflow uses GCC on Linux.
-
-## Rebuild the report
+Windows PowerShell 可用
 
 ```powershell
-python .\tools\radio_review\review.py `
-  .\fixtures\simulated-hotspot.json `
-  .\fixtures\simulated-capture.jsonl `
-  --out .\examples\report-rebuilt
+python tools/test.py --zig 'C:\tools\zig\zig.exe'
+.\.build\desk-demo.exe
 ```
 
-Use a new output folder each time. Open its `report.html` in a browser. The published sample is [examples/report/report.html](../examples/report/report.html).
+`tools/test.py` 使用 C11 并将警告视为错误。它编译三个喵伴组件，重跑七个场景，逐项核对嵌入页面的数据，再跑 N1、S31、配对比较、实测汇总和文件校验。Windows 另测旧版 CSI 队列并发。每次运行覆盖 `.build/test-results.json`。GitHub Actions 使用 Linux 和 GCC。
 
-## Run one analyzer directly
+## 只跑 Python 或单项
 
-```powershell
-python .\components\app_csi_probe\host\analyze_capture.py `
-  .\fixtures\simulated-capture.jsonl --output .\.build\csi-quality.json
-
-python .\components\app_csi_probe\host\test_analyzer.py `
-  .\fixtures\simulated-capture.jsonl
+```sh
+python tools/test.py
+python tools/verify_replay.py
+python tools/field_trials/compare.py tools/field_trials/simulated.json
+python docs/evidence/check.py
+python tools/verify_package.py
 ```
 
-## What a desktop pass means
+第一条运行全套 Python 检查，使用已提交的模拟输入。第二条检验现有页面。第三条输出[配对比较](../tools/field_trials/README.md)的逐段结果。第四条检查[实机数据摘要](BENCHMARKS.md)，可追加 `--hardware ../DeskBot-Hardware` 复核固定提交的四份源文件。
 
-Optional browser QA uses an existing Playwright installation:
+## 更新回放
 
-```powershell
-node .\tools\check-browser.mjs
+先改 [C 示例](../examples/desk_demo.c)和对应的情境断言。完整编译后，即使网页比对失败，新的 `.build/desk-replay.json` 仍可用于核对。确认变化后运行以下命令，再重跑完整检查。
+
+```sh
+python tools/verify_replay.py .build/desk-replay.json --update
+node tools/check-browser.mjs
 ```
 
-Set `PLAYWRIGHT_MODULE` to an installed `index.mjs` when the module is outside the
-normal Node search path. Set `EDGE_PATH` to an existing Edge executable when
-using that browser. The script writes desktop screenshots and `.build/browser-results.json`;
-it does not install a browser or access the device.
+浏览器检查使用已安装的 Node.js 与 Playwright。可将 `PLAYWRIGHT_MODULE` 指向 Playwright 的 `index.mjs`，`EDGE_PATH` 指向 Edge。脚本验证桌面和 390 px 窗口的选择、播放、暂停、进度和键盘操作，更新首页截图并写入 `.build/browser-results.json`。
 
-- C cores compile with warnings as errors and their ownership/capacity tests pass.
-- CSI JSONL schema, timestamp ordering, self-motion labels and end counters agree.
-- N1 ring IDs, read gaps, source changes and historical supported trend parameters are handled consistently.
-- HTML works offline at desktop and mobile widths; no external requests are required.
+## 目标与现场
 
-## What needs real hardware
-
-CSI byte layout, invalid-prefix interpretation, packet rate and stability; hotspot trend repeatability; camera/voice/network coexistence; battery power; scene detection and actual companion response. Track these as separate gates in the [roadmap](DEVELOPMENT_PLAN.md).
+- [目标检查](TARGETS.md)使用 Espressif GCC，复核对象大小、调用方状态和静态栈帧。
+- [桌前试验](DEVELOPMENT_PLAN.zh-CN.md)把原始场次留在 `data/local/`，用同一份标签比较两路提议。
+- [早期无线工具](RADIO_LAB.md)按独立的 N1 与 S31 记录格式生成离线报告。

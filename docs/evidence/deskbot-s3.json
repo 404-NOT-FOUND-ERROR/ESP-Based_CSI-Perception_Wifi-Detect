@@ -1,0 +1,114 @@
+{
+  "schema": "deskbot.perception.benchmarks/v1",
+  "target": "ESP32-S3 N32R16",
+  "idf": {
+    "version": "v5.5.5",
+    "commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f"
+  },
+  "sources": {
+    "hardware": {
+      "repository": "https://github.com/404-NOT-FOUND-ERROR/DeskBot-Hardware",
+      "commit": "082bdf1841189ebe73c39b36570b16e6e8181e95",
+      "git_blob_bytes_sha256": {
+        "docs/sensor-lab.md": "c896e777ff6ff440e188b9aba1af57df337e43dcebe273d5b1f1c26e2b835433",
+        "contracts/performance-budget.v1.json": "de39dd5a99940fb84eacd30602ab2e75ed570e6f5b51511e51f40bb46d66d0dd",
+        "firmware/body/main/boards/esp_vocat/sensor_lab.cc": "b60c366409fc2f31dbcddbe9f5f3415f1ee7e18a7859b7d776746a52c55e5617",
+        "protocol/lcd_spi_short_dma.py": "2ab2c5975f894a01d657aa2f9fd0725f4f8869e5d98ee44cdce30c93ac29e9f0"
+      }
+    },
+    "local_aggregate_sha256": {
+      "baseline.json": "fc1fa16470a51016f5c2d788b7721ab4b5fe254905df10fb23fe0b83ceb06f9b",
+      "links.json": "2dcb51004ea641b747ef07c854bb751a32c22628ac8039c7d647e0bd2d3b13f5",
+      "replay.json": "6cc84e175432879d3ba4bb4f179bf15452287da8a0896537d2323566786476dd"
+    }
+  },
+  "device_baseline": {
+    "source": "baseline.json",
+    "configuration": "R1 meditation, sensors under study disabled",
+    "budget_id": "n32r16-tools-01",
+    "same_boot_segments": [9, 7],
+    "memory_points": 90,
+    "internal_free_min_step": "listening-menu-open",
+    "min_bytes": {
+      "internal_free": 24823,
+      "internal_min": 18324,
+      "dma_largest": 7424,
+      "psram_free": 13031464
+    },
+    "floor_bytes": {
+      "internal_free": 20480,
+      "internal_min": 12288,
+      "dma_largest": 4096,
+      "psram_free": 12582912
+    },
+    "margin_bytes": {
+      "internal_free": 4343,
+      "internal_min": 6036,
+      "dma_largest": 3328,
+      "psram_free": 448552
+    },
+    "display_errors": 0,
+    "uncompleted_tiles": 0,
+    "idle_windows": 13,
+    "idle_max_window_p95_us": 75000,
+    "independent_voice_samples": 1,
+    "voice_first_write_ms": 930
+  },
+  "prototype_link": {
+    "source": "links.json",
+    "scope": "preceding C++ prototype, S3 application binaries",
+    "partition_bytes": 6144000,
+    "variants": {
+      "r1": {"app_bytes": 3731200, "app_delta": 0, "internal_static_delta": 0, "external_static_delta": 0},
+      "r1_radar_rx": {"app_bytes": 3731568, "app_delta": 368, "internal_static_delta": 32, "external_static_delta": 0},
+      "r1_csi": {"app_bytes": 3738528, "app_delta": 7328, "internal_static_delta": 1072, "external_static_delta": 16200},
+      "r1_csi_radar_rx": {"app_bytes": 3738864, "app_delta": 7664, "internal_static_delta": 1088, "external_static_delta": 16200}
+    }
+  },
+  "prototype_riscv_object": {
+    "source": "links.json",
+    "scope": "C++ decoder and encoder only",
+    "text_bytes": 540,
+    "rodata_bytes": 10,
+    "bss_bytes": 44
+  },
+  "prototype_simulation": {
+    "source": "replay.json",
+    "simulated": true,
+    "protocol": "C++ bridge, 12-byte summary",
+    "duration_s": 3600,
+    "hz": 2,
+    "scheduled": 7200,
+    "intentional_loss": 654,
+    "accepted": 6546,
+    "rejected_single_bit_cases": 96
+  },
+  "historical_csi": {
+    "source": "docs/sensor-lab.md",
+    "display_stress": {
+      "runs": 12,
+      "run_duration_s": 18,
+      "frames": 2123,
+      "min_largest_dma_bytes": 9728,
+      "queue_drops": 0,
+      "display_errors": 0,
+      "uncompleted_tiles": 0,
+      "display_windows": 48,
+      "max_window_p95_us": 80000
+    },
+    "activity_replay": {
+      "locations": 3,
+      "runs": 20,
+      "frames": 3525,
+      "calibration_runs": 3,
+      "insufficient_coverage_runs": 1,
+      "method": "P90, original calibration split, two consecutive windows",
+      "events": {
+        "link_crossing": {"fired": 4, "trials": 4},
+        "hand_reach": {"fired": 0, "trials": 3},
+        "desk_pass": {"fired": 0, "trials": 3},
+        "quiet_control": {"fired": 0, "trials": 6}
+      }
+    }
+  }
+}

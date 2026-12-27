@@ -1,6 +1,16 @@
-# Sources and Packaging
+# 研究依据与版本
 
-## Fixed source delivery
+## 喵伴 · ESP32-S3 与 ESP32-C61
+
+- [DeskBot-Hardware 固件快照](https://github.com/404-NOT-FOUND-ERROR/DeskBot-Hardware/tree/082bdf1841189ebe73c39b36570b16e6e8181e95)提供板级采样、历史 CSI 试验及交互预算。[测量索引](evidence/deskbot-s3.json)列出文件 SHA-256 和独立的本机实测摘要。[核验方法](BENCHMARKS.md)可复核数字和分母。
+- S3 基线使用 [ESP-IDF v5.5.5 固定提交](https://github.com/espressif/esp-idf/tree/b774170ff46c393eeb5e495ea37936038d3f4f4f)。[Wi-Fi Kconfig](https://github.com/espressif/esp-idf/blob/v5.5.5/components/esp_wifi/Kconfig#L166-L172)解释 CSI 编译配置带来的内存开销。[目标编译](TARGETS.md)单列两套 GCC 版本和架构参数。
+- [底座原理图第 2 页](https://gitee.com/esp-friends/esp-vocat-base/raw/1a9ca16d4710394755f841f94b7de8c2dd476fb1/hardware/SCH_SCH-ESP-VoCat-Base-MainBoard-V1_0_2026-03-11.pdf#page=2)与 [C61 引脚说明](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c61/esp32-c61-devkitc-1/user_guide.html)用于核对 H1 和 GPIO7 上电配置。乐鑫的 [C61 串口指南](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c61/api-reference/peripherals/uart.html)列出了三个 UART 控制器和驱动所需的缓冲区。
+- [海凌科 LD2402](https://www.hlktech.com/Goods-248.html)的 V1.09 手册给出供电版本、引脚、串口和正常模式。头底链路 `0x08` 的[试验载荷](../components/desk_radar/)由本项目定义。
+- 新增的三个 `desk_*` 组件与桌面工具采用 MIT。场景回放与[配对样例](../tools/field_trials/simulated.json)均为模拟。公开资料中的历史测量单独注明版本。
+
+## Earlier radio lab · AirBoat / ESP32-S31
+
+### Fixed source delivery
 
 The experiment was extracted from the AirBoat radio worktree at
 `d99be2383cd7d3c1d67955c944b59121154585a3` on 2026-11-22. The source manifest lists
@@ -15,7 +25,7 @@ adapted for this repository; embedded capture logic is retained.
 These identify the experiment's history; the integrating application's current
 commits, build settings and device acceptance are managed by its owner.
 
-## SDK and research references
+### SDK and research references
 
 - [Espressif ESP-IDF](https://github.com/espressif/esp-idf/tree/7b9cc1ac79f865983f59bb8ff3ff43eb74ff1dbe): fixed local S31 SDK revision used in the source delivery, version macros 6.2.0.
 - [Espressif esp-csi](https://github.com/espressif/esp-csi/tree/8633d67152db2808f141cc1595970aa9cf406045): router sampling workflow; adapt ownership and S31 configuration before integration.
@@ -25,7 +35,7 @@ commits, build settings and device acceptance are managed by its owner.
 Research references describe the versions reviewed. A newly released upstream
 version is a separate compatibility decision.
 
-## Package changes
+### Package changes
 
 - Moved the public AP observation header into header-only `app_radio_contract`.
 - Adjusted the N1 CMake dependency to that contract. An integrating app with an
@@ -39,7 +49,7 @@ version is a separate compatibility decision.
 - Preserved imported Apache-2.0 SPDX markers; retained the target repository's
   existing MIT license for documentation and new project glue.
 
-## Included data
+### Included data
 
 Both fixtures were generated from the real C recorders on a computer. They carry
 synthetic identities and `simulated=true`. The report screenshot shows these same

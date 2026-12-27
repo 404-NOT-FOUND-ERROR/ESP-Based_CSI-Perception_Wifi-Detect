@@ -1,0 +1,31 @@
+{
+  "target": "rv32",
+  "compiler": "riscv32-esp-elf-gcc.exe (crosstool-NG esp-14.2.0_20250730) 14.2.0",
+  "flags": [
+    "-std=c11",
+    "-Os",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-fstack-usage",
+    "-march=rv32imac_zicsr_zifencei",
+    "-mabi=ilp32"
+  ],
+  "units": "bytes",
+  "objects": [
+    {
+      "component": "desk_radar",
+      "text": 898,
+      "data": 0,
+      "bss": 0,
+      "state_type": "desk_radar_tx_t",
+      "state_bytes": 36,
+      "max_static_frame": 32,
+      "max_functions": [
+        "desk_radar_feed"
+      ],
+      "source_sha256": "124ca1a6fc3d3287ea4bd6a2bb6c35d3c73f55bce17a1a9cb6effbe6b1c56e42",
+      "header_sha256": "5a1f8d56c844357d996cf9b536ae7d6cbf00ef73816e19b0e29a9d9cb47ec976"
+    }
+  ]
+}

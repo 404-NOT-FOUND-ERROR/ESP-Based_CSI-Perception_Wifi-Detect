@@ -1,45 +1,69 @@
-# Architecture
+# 从有人到抬眼
 
-## Data path
+底座看见一个目标，头部正在引导冥想。这一刻「桌前有人」成立，「现在要打招呼」的答案是等下一次。把这两个判断分开，传感器就能在同一段记录上反复比较，角色也可以自由决定抬眼的样子。
+
+## 两块主控，三个组件
 
 ```mermaid
 flowchart LR
-  AP[Phone hotspot / fixed AP] --> RX[Existing Wi-Fi owner]
-  RX --> RSSI[Network snapshot: RSSI, BSSID, channel, read age]
-  RSSI --> N1[N1 bounded recorder]
-  AP -->|received packets| CSI[S31 CSI callback]
-  CSI -->|copy bounded metadata and bytes| Q[32-frame queue]
-  Q --> EXPORT[Low-priority consumer / authenticated export]
-  N1 --> FILE1[N1 JSON]
-  EXPORT --> FILE2[R1 CSI JSONL]
-  FILE1 --> REVIEW[Offline validators and replay]
-  FILE2 --> REVIEW
-  REVIEW --> DECISION[Data-quality and detector decision]
-  DECISION -. later integration .-> SCENE[Activity event with freshness]
-  SCENE --> VISION[Camera confirms identity and direction]
-  VISION --> COMPANION[Voice, eyes and bounded motion]
+  subgraph BASE["固定底座 · ESP32-C61"]
+    R["LD2402 · H1 预留"] -->|"UART2"| TX["desk_radar<br/>解析与限频"]
+  end
+  subgraph HEAD["旋转头部 · ESP32-S3"]
+    RX["desk_radar<br/>序号与年龄"] --> P["desk_presence<br/>未知 · 空置 · 在场"]
+    C["心跳 · 电机 · IMU"] --> P
+    T["触摸 · 对话 · 工具"] --> P
+    C --> F["desk_csi_s3<br/>限时功率采样"]
+    F -.->|"实验注记"| LOG["配对记录"]
+    P --> LOG
+    P --> A["一次抬眼提议"]
+  end
+  TX -->|"UART1 · 12 B · ≤ 2 Hz"| RX
+  A --> D["应用复查 · 角色表情"]
+  classDef sensor fill:#DDF6ED,stroke:#267765,color:#11443D
+  classDef decision fill:#FFE8BC,stroke:#A47831,color:#583C12
+  class R,TX,RX,F sensor
+  class P,A decision
 ```
 
-## Ownership boundaries
+雷达和 CSI 分别是待装模块和可选采样。仓库提供可独立编译的协议、特征和状态机。实际串口驱动、Wi-Fi 所有权、忙闲状态、表情与供电交给[喵伴固件](https://github.com/404-NOT-FOUND-ERROR/DeskBot-Hardware/tree/082bdf1841189ebe73c39b36570b16e6e8181e95)。[端到端示例](../examples/desk_demo.c)用模拟串口行与应用快照走同一组 C 接口。
 
-| Owner | Owns | Does not do |
+## 1 · 固定视角采集
+
+头会转，底座相对桌面静止。第一轮选用 V1.0 底座 H1 的 3.3 V、GND 和 GPIO23 只收雷达 TX。核对[接线、模块版本及报文](../components/desk_radar/)后，记录空椅、静坐、经过和电机转动时的原始距离值。按摆位标定桌面范围。示例把每条有效距离行视为有目标，是否在座由现场标签验证。
+
+- **C61** 每次读完一行更新最新值。发送间隔至少 500 ms，超过 1 秒的源读数失效。头底链路试用命令 `0x08`，心跳和电机优先，`0x06` 继续传递换壳用的磁场信息。
+- **S3** 复用现有串口解帧。每次接收检查版本、顺序和来源年龄。源年龄加接收后经过的时间超过 2 秒，或心跳失效，读数为未知。发送队列只保留最新摘要，单独测量排队与传输延迟。
+- **时间** 对端时钟起点各自独立。头部用 64 位单调毫秒计算 `radar_ms = now_ms - age_ms`，先核对 `age_ms <= now_ms`。同一帧重复读取保持原采样时刻。底座重启、链路重置时清队列并送一次离线快照。
+
+## 2 · 分开记录环境和自己
+
+| 线索 | 谁提供 | 决策用途 |
 | --- | --- | --- |
-| Existing network service | Wi-Fi mode, connect/reconnect, associated AP snapshot, CSI callback/config/enable and sampling lifecycle | No second Wi-Fi stack, no experiment-owned scanning or AP configuration |
-| N1 recorder | Fixed-size history, labels, validity, run identity and relative trend | No Wi-Fi calls, allocation, distance conversion, direction, or motor action |
-| R1 callback adapter | Copy validated source metadata and bounded bytes into the queue | No parsing, logging, HTTP, allocation, waiting, detector or scene work |
-| Export owner | Finalize an immutable capture and serve authenticated bounded chunks | No large JSON response in a control/voice callback |
-| Offline tools | Validate counters, labels, source hashes, time gaps and historical N1 replay | No network connection, no hidden inference, no firmware/device operations |
-| Future scene owner | Apply freshness, visual confirmation, cooldown, user cancellation and priority | No direct radio or motor control |
+| 在场和距离原值 | 底座雷达 | 连续空置和连续有人的时间 |
+| 转头、拿起、换壳 | 应用的电机状态、姿态或 IMU 实验 | 动作中或静稳未知时中止积累，恢复后重新观察 |
+| 触摸、正在听说、工具或冥想 | 现有交互状态 | 已经进入互动时让当前任务继续 |
+| CSI 功率变化 | S3 限时采样 | 按链路和摆位研究是否有增益 |
+| 磁场变化 | 现有换壳通路 | 记录当前外壳和装拆时段，作为实验条件 |
 
-## Contracts
+[CSI 提取器](../components/desk_csi_s3/)默认关闭。Wi-Fi 所有者在固定链路、20 MHz 和已确认的 LLTF 布局下开 18 秒窗口。回调拷贝到有界队列，消费任务每 40 ms 最多收一帧，输出八个功率和增益等元数据。运动证据需在采样前 250 ms 内、同一代际且机身锁定静稳。转头、重连或换信道后重新建窗。
 
-- **N1 observation time:** timestamp records when the device reads the AP information. Driver measurement age is unknown. RSSI is a relative trend; it does not provide meters, direction or identity.
-- **CSI provenance:** one session manifest, ordered raw-frame records and final counters. Original bytes and invalid-prefix flags remain visible until the exact S31 layout is confirmed.
-- **Motion eligibility:** an experimental frame is eligible only with fresh, known body/head evidence. Self-motion remains recorded but is excluded from stationary-room activity evidence.
-- **Run boundaries:** network generation, BSSID, channel, layout or motion epoch changes reset detector background. Disconnected, stale or CSI-off periods produce `unknown`, not “quiet”.
-- **Power lifecycle:** recorder stop alone is not driver stop. The network owner closes admission, disables optional traffic and `esp_wifi_set_csi(false)`, settles callbacks and finalizes the run before release.
-- **Time axes:** each capture uses its own monotonic time. Independent device clocks are never aligned by assumption.
+功率特征与活动检测分开。`csi_activity` 是应用提供的实验注记，演示中由场景脚本注入。要评价新检测器，先冻结算法和阈值，再把影子策略的提议交给[配对比较器](../tools/field_trials/)。
 
-## Current repository boundary
+## 3 · 只在合适的时候抬眼
 
-`components/app_radio_probe`, `components/app_csi_probe` and `tools/radio_review` are portable experiment packages. `app_radio_contract` is a small example interface for the network snapshot dependency. The repository does not include the rest of the Mosaico application, secrets, a flashable image, or a current main-project state. Integrate components into the owning app through its current network/service boundaries.
+| 新观测 | 状态机的动作 |
+| --- | --- |
+| 启动时已有人 | 确认在场，等待一次完整离席 |
+| 连续无人 ≥ 3 s | 确认空置，允许迎接 |
+| 随后连续有人 ≥ 1.5 s | 确认在场，消费本次迎接机会 |
+| 确认途中触摸、忙碌或进入 30 s 冷却 | 略过本次招呼，恢复空闲后继续安静 |
+| 失联、自运动、时间倒退或采样相隔超过 2 s | 清除原有判断，恢复后等新读数 |
+
+单任务持有[状态机](../components/desk_presence/)。事件和定时检查都可调用，只有新采样能推进确认时长。`glance` 仅在一次调用中为真。应用执行前再检查触摸与任务，按当前角色播放无声表情。现场分别记录首条有人、确认、提议和真正显示的时间，才能知道慢在何处。
+
+## 接入顺序
+
+把 [desk_radar](../components/desk_radar/) 加入两端的 ESP-IDF 组件目录，把 [desk_presence](../components/desk_presence/) 和可选 [desk_csi_s3](../components/desk_csi_s3/) 加入头部。通过 `PRIV_REQUIRES` 声明依赖。先只记录，再启用表情。每个驱动和队列保持单一所有者。旧版 S31 与 N1 的字段见[无线实验室](RADIO_LAB.md)。
+
+[看可运行样例](TESTING.md) · [看内存与响应](BENCHMARKS.md) · [下一轮验证](DEVELOPMENT_PLAN.zh-CN.md)
