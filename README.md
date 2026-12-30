@@ -1,6 +1,6 @@
 # DeskBot Perception · 喵伴主动感知
 
-[English](README.en.md) · [架构](docs/ARCHITECTURE.md) · [性能实测](docs/BENCHMARKS.md) · [实验路线](docs/DEVELOPMENT_PLAN.zh-CN.md) · [运行测试](docs/TESTING.md)
+[English](README.en.md) · [S18 雷达底座](docs/hardware/s18/) · [架构](docs/ARCHITECTURE.md) · [性能实测](docs/BENCHMARKS.md) · [实验路线](docs/DEVELOPMENT_PLAN.zh-CN.md) · [运行测试](docs/TESTING.md)
 
 你起身去倒水。回来时，喵伴抬了一下眼。隔壁同事从桌旁走过，它继续安静地待着。
 
@@ -33,6 +33,16 @@
 
 头部也有自己的预算。R1 冥想版在聆听中打开菜单时，内部空闲内存最低为 **24,823 B**，比项目底线多 **4,343 B**。所以每个候选都要同时检查语音、送屏和内存。[查看四组链接对照与实机记录](docs/BENCHMARKS.md) · [比较现场片段](tools/field_trials/)
 
+## S18 · 转头时，雷达仍朝向座位
+
+把 LD2402-L 放在固定底座的前壁，三根线绕过电机接到 C61。沿用 S17 的头部和底座外形，换底座壳与底盖两件。两颗磁铁移到后壁，原前置磁滑块无法直接沿用。
+
+[![S18 透视图，前壁雷达与后壁磁座](docs/hardware/s18/layout.png)](docs/hardware/s18/)
+
+[图解与接线](docs/hardware/s18/) · [装配演示](https://github.com/404-NOT-FOUND-ERROR/ESP-Based_CSI-Perception_Wifi-Detect/releases/download/s18-ld2402l-v1/S18-assembly.mp4) · [完整包，含 Blender、3MF 和 STL](https://github.com/404-NOT-FOUND-ERROR/ESP-Based_CSI-Perception_Wifi-Detect/releases/download/s18-ld2402l-v1/DeskBot-S18-LD2402L.zip)
+
+目前完成数字装配和试切片。准备试装时，先用 A1 mini 打印 **2.48 g 的前壁与磁座小样**，核对实物再打印整座。
+
 ## 从源码运行
 
 需要 Python 3.10+ 和 C11 编译器。以下命令会编译组件、运行测试，并打印七个场景的结果。
@@ -48,7 +58,7 @@ Windows 可运行 `python tools/test.py --zig C:\tools\zig\zig.exe`，再运行 
 
 - **可运行**　雷达协议、S3 特征提取、在场策略、离线回放与配对比较。组件各自提供 ESP-IDF 构建入口。[目标编译](docs/TARGETS.md)中，S3 三个组件各一份状态共 116 B，RV32 雷达发送状态 36 B。
 - **已测量**　[DeskBot-Hardware](https://github.com/404-NOT-FOUND-ERROR/DeskBot-Hardware) 的头部实机基线、历史 CSI 窗口和前期接收原型的链接开销。证据按版本分开保存。
-- **下一步**　核对底座 V1.0 的 H1 预留位，实测 LD2402 和装饰外壳，再做[四组功耗与共存实验](docs/POWER_PLAN.md)。
+- **下一步**　试装 S18，核对 H1 电压和串口上报，比较裸模块与带壳读数，重测磁场基线，再做[四组功耗与共存实验](docs/POWER_PLAN.md)。
 - **早期无线研究**　[S31 CSI 与 N1 热点 RSSI](docs/RADIO_LAB.md) 保留原始格式、样例、工具和第一份现场记录。
 
 [数据格式](docs/DATA_FORMATS.md) · [验证记录](docs/VALIDATION.md) · [参考与来源](docs/SOURCES.md)

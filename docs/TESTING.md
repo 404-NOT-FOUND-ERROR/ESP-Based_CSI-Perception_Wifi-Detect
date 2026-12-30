@@ -28,9 +28,20 @@ python tools/verify_replay.py
 python tools/field_trials/compare.py tools/field_trials/simulated.json
 python docs/evidence/check.py
 python tools/verify_package.py
+python tools/verify_s18.py
 ```
 
 第一条运行全套 Python 检查，使用已提交的模拟输入。第二条检验现有页面。第三条输出[配对比较](../tools/field_trials/README.md)的逐段结果。第四条检查[实机数据摘要](BENCHMARKS.md)，可追加 `--hardware ../DeskBot-Hardware` 复核固定提交的四份源文件。
+
+## S18 数字样机与下载包
+
+默认测试对照[版本清单](hardware/s18/release.json)核对装配图、来源文件、S17 基准摘要、装入路径和转台采样记录。这里复核已保存的结果，几何计算在制作模型时完成。
+
+下载 [S18 完整包](https://github.com/404-NOT-FOUND-ERROR/ESP-Based_CSI-Perception_Wifi-Detect/releases/download/s18-ld2402l-v1/DeskBot-S18-LD2402L.zip) 后，运行下面的命令。工具直接读取压缩包，核对整包和内部 15 个文件的大小与 SHA-256。
+
+```sh
+python tools/verify_s18.py DeskBot-S18-LD2402L.zip
+```
 
 ## 更新回放
 

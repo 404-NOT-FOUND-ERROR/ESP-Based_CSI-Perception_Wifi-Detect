@@ -8,6 +8,12 @@
 - [海凌科 LD2402](https://www.hlktech.com/Goods-248.html)的 V1.09 手册给出供电版本、引脚、串口和正常模式。头底链路 `0x08` 的[试验载荷](../components/desk_radar/)由本项目定义。
 - 新增的三个 `desk_*` 组件与桌面工具采用 MIT。场景回放与[配对样例](../tools/field_trials/simulated.json)均为模拟。公开资料中的历史测量单独注明版本。
 
+## S18 · 机械与接线依据
+
+- [原厂板框 DXF 压缩包](https://r0.hlktech.com/download/HLK-LD2402-24G/1/2402CAD.zip)与海凌科手册的[表 3-2](https://atta.szlcsc.com/upload/public/pdf/source/20250515/2F54FDFC32D6B8E27DC7AF033802AF20.pdf#page=6)、[图 7-1](https://atta.szlcsc.com/upload/public/pdf/source/20250515/2F54FDFC32D6B8E27DC7AF033802AF20.pdf#page=30)用于确定 LD2402 板框与针脚。LD2402-L 实际器件高度和焊点需对照实物。
+- [天线罩设计指南第 7 页](https://r0.hlktech.com/download/HLK-LD2402-24G/1/毫米波传感器天线罩设计指南_海凌科.pdf#page=7)用于选择前壁方案。穿壳距离来自几何采样，射频效果待测。
+- [底座 V1.0 元件面丝印](https://gitee.com/esp-friends/esp-vocat-base/raw/1a9ca16d4710394755f841f94b7de8c2dd476fb1/hardware/PCB_PCB-ESP-VoCat-Base-MainBoard-V1_0_2026-03-11.pdf#page=1)与上方原理图用于核对 H1 方向。[版本清单](hardware/s18/release.json)记录 S17 基准文件、六份参考输入和发布文件的 SHA-256。[设计来源和变更](hardware/s18/NOTICE.md)说明原件与改件。
+
 ## Earlier radio lab · AirBoat / ESP32-S31
 
 ### Fixed source delivery

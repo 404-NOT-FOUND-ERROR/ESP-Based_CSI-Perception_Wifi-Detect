@@ -1,6 +1,6 @@
 # DeskBot Perception
 
-[简体中文](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Experiments](docs/DEVELOPMENT_PLAN.md) · [Benchmarks](docs/BENCHMARKS.md) · [Tests](docs/TESTING.md)
+[简体中文](README.md) · [S18 radar base](docs/hardware/s18/) · [Architecture](docs/ARCHITECTURE.md) · [Experiments](docs/DEVELOPMENT_PLAN.md) · [Benchmarks](docs/BENCHMARKS.md) · [Tests](docs/TESTING.md)
 
 You go to refill your cup. When you settle back in, your desk companion looks up. A passerby gets no reaction. Halfway through a guided meditation, the room can change and the guide stays quiet.
 
@@ -27,6 +27,16 @@ The initial rule waits for three seconds of vacancy and 1.5 seconds of presence.
 
 In one [historical CSI study](docs/BENCHMARKS.md), crossings between the hotspot and the device triggered 4/4 times. Reaching across the desk and walking past it each triggered 0/3 times. The head also had just 4,343 bytes of internal free memory above its project threshold at the lowest sampled point in a separate voice and menu test. The next experiment measures whether adding CSI helps across held-out desks at an acceptable cost.
 
+## S18 · The head turns, the radar still faces the chair
+
+The fixed base holds a 3.3 V LD2402-L behind its front wall. Three leads run behind the motor to the C61. The S17 head, motor, mainboard and exterior dimensions stay in place. Only the base shell and lid change. The rear magnet seats leave the original front slider without its magnetic attachment.
+
+[![S18 radar, cable route and rear magnets](docs/hardware/s18/layout.png)](docs/hardware/s18/)
+
+[Illustrated guide in Chinese](docs/hardware/s18/) · [Assembly video](https://github.com/404-NOT-FOUND-ERROR/ESP-Based_CSI-Perception_Wifi-Detect/releases/download/s18-ld2402l-v1/S18-assembly.mp4) · [Blender, STL, 3MF and offline guide](https://github.com/404-NOT-FOUND-ERROR/ESP-Based_CSI-Perception_Wifi-Detect/releases/download/s18-ld2402l-v1/DeskBot-S18-LD2402L.zip)
+
+Digital assembly and test slicing are complete. Start with the **2.48 g fit samples** on the A1 mini. Hardware fit, magnetic calibration and radar performance through the shell still need bench tests.
+
 ## Run locally
 
 Use Python 3.10+ and a C11 compiler.
@@ -41,7 +51,7 @@ On Windows, use `python tools/test.py --zig C:\tools\zig\zig.exe` and `.\.build\
 
 - **Runnable today** · C11 libraries with ESP-IDF component entries, desktop replay and [paired trial scoring](tools/field_trials/).
 - **Evidence** · [S3 and RV32 object sizes](docs/TARGETS.md), [S3 measurements and earlier prototypes](docs/BENCHMARKS.md), [data formats](docs/DATA_FORMATS.md) and [sources](docs/SOURCES.md).
-- **Next** · Inspect H1 on base V1.0, fit the LD2402 behind the decorative shell and run the [four load profiles](docs/POWER_PLAN.md).
+- **Next** · Fit S18, check H1 supply and serial data, compare bare and enclosed radar readings, recalibrate the magnetic baseline and run the [four load profiles](docs/POWER_PLAN.md).
 - **Earlier work** · [ESP32-S31 CSI and N1 hotspot RSSI](docs/RADIO_LAB.md) with the original recordings workflow and first field note.
 
 New code and documentation use [MIT](LICENSE). Imported files retain their SPDX notices and [Apache-2.0](LICENSES/Apache-2.0.txt).

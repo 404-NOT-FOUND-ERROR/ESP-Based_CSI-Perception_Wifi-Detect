@@ -1,0 +1,101 @@
+{
+  "schema": "deskbot.s18.release/v1",
+  "tag": "s18-ld2402l-v1",
+  "stage": "digital-fit-and-slicer",
+  "measured_hardware": false,
+  "inputs": {
+    "s17_blend_sha256": "545f09fe77a3ca80e8949204de749a42b903e28f7f20e6abfd47ad49fd1def66",
+    "documents_sha256": {
+      "2402CAD.zip": "e7bbb642ee634d2269ecad26fb36927a041294bd856e1c1da990ac978016a353",
+      "LD2402.dxf": "98e04868bbc7c15521c920f002797982121202ab8ad929382f8902c25346da38",
+      "LD2402-lcsc.pdf": "c2cd9096eb85b8bb5b5d43d96ff605a9a796f1f0e87f8bcb32c789fa19d70181",
+      "guide.pdf": "bebd401fb051f0d396ca5d1206990296960e0e17e6c985d096e34efea65d3c04",
+      "base-h1-sch.pdf": "8a8ab824be1874cb528459e751135e3000b202787f1bfb8e994748d0b248edef",
+      "base-h1-pcb.pdf": "6f0eb605ae5e473b655231092bdd7186b5e910bbade234b5bfeb0a4c8794a9a4"
+    }
+  },
+  "assets": {
+    "DeskBot-S18-LD2402L.zip": {
+      "bytes": 74663930,
+      "sha256": "074c167c490ae7fd57f800475ed55f4dd7b927d8ac6a54051a540256c55101dd"
+    },
+    "DeskBot-S18-LD2402L.blend": {
+      "bytes": 57429060,
+      "sha256": "ccd6683dea6339b2624d6ac4b26f7ea45ea75e3e28bfde7c42bce8691efa0782"
+    },
+    "01-S18-FitTest-A1mini.3mf": {
+      "bytes": 655919,
+      "sha256": "a623ded6bebffebf5a821061c83a61ddd22ef451915ec4c5f1b2c8d65fae7d55"
+    },
+    "02-S18-Base-Lid-A1mini.3mf": {
+      "bytes": 4417389,
+      "sha256": "d9da6479653c04303194f5729c0530dc8802e94501964d0aa5fc6d6c85e9ce12"
+    },
+    "S18-assembly.mp4": {
+      "bytes": 2145126,
+      "sha256": "807468de58c27f466e6806ae4348b0cb223bab54db778895c748fd77035e3e7d"
+    }
+  },
+  "package_members": {
+    "01-内核布局.png": {
+      "bytes": 1029379,
+      "sha256": "e1f75595f324bf65db400e7e2aeef552f8a79311752994accadbb152d8850ba2"
+    },
+    "02-三线接法.png": {
+      "bytes": 621773,
+      "sha256": "e9c3224dafe294768e8056e915cfad205768f052b7e1889eb63437bf7dddbcaa"
+    },
+    "03-内壁与装配.png": {
+      "bytes": 721732,
+      "sha256": "6948e1a2bb88adf35ce4ceff9f1ce69eed02c6a94b4217832c8c4fbadfa9c517"
+    },
+    "04-打印与试配.png": {
+      "bytes": 394674,
+      "sha256": "9daac22f6f9576efaa5695128608d7c2bb2e01879712cc4a937fe9d3a403b9d0"
+    },
+    "DeskBot-S18-LD2402L.blend": {
+      "bytes": 57429060,
+      "sha256": "ccd6683dea6339b2624d6ac4b26f7ea45ea75e3e28bfde7c42bce8691efa0782"
+    },
+    "LICENSE": {
+      "bytes": 1069,
+      "sha256": "713e0f7d997417a5d4da2f317253967d7ea4a714bc3692d6587ebc5560286987"
+    },
+    "LICENSES/Apache-2.0.txt": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "NOTICE.md": {
+      "bytes": 1484,
+      "sha256": "c3164380054e3def1f1107078bd675fcc49844a58bb2ce92c055ab51bda28fe3"
+    },
+    "S18-核验记录.json": {
+      "bytes": 14717,
+      "sha256": "b535c51c601f1e451f3401729a9f8f59de7ef2a73c9e3fe73f29c83f4fa5efb0"
+    },
+    "S18-装配演示.mp4": {
+      "bytes": 2145126,
+      "sha256": "807468de58c27f466e6806ae4348b0cb223bab54db778895c748fd77035e3e7d"
+    },
+    "打开我-S18装配指南.html": {
+      "bytes": 12722,
+      "sha256": "40e155bcd2b540a0507ab1a4bfd9d5723ccaf58619e65cd17a192c94b92f6024"
+    },
+    "试装件/01-S18-FitTest-A1mini.3mf": {
+      "bytes": 655919,
+      "sha256": "a623ded6bebffebf5a821061c83a61ddd22ef451915ec4c5f1b2c8d65fae7d55"
+    },
+    "试装件/02-S18-Base-Lid-A1mini.3mf": {
+      "bytes": 4417389,
+      "sha256": "d9da6479653c04303194f5729c0530dc8802e94501964d0aa5fc6d6c85e9ce12"
+    },
+    "试装件/S18_Base.stl": {
+      "bytes": 17051684,
+      "sha256": "c6e91e1ce7d9a3dd96cac8c8293d8229998144c6a3a7588cde74cfefb0684ce4"
+    },
+    "试装件/S18_Lid.stl": {
+      "bytes": 1066584,
+      "sha256": "8c5bcb3c535afecc6459abf7ee02f47c603a3c4e285c53f7c9e622a9fd4dd018"
+    }
+  }
+}

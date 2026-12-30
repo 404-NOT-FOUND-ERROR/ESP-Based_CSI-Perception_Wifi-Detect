@@ -9,6 +9,8 @@ LD2402 ── ASCII ──▶ C61 ── 12 字节摘要 ──▶ S3 ──▶ 
 
 ## 硬件路径
 
+[S18 底座装配图](../../docs/hardware/s18/)展示带排针的 3.3 V LD2402-L、H1 针序与固定侧走线。H1.4 上的 TX 指雷达发送端，C61 将 GPIO23 配为接收端。
+
 喵伴底座 V1.0 的 H1 为雷达预留五个焊孔。按[主板原理图第 2 页](https://gitee.com/esp-friends/esp-vocat-base/raw/1a9ca16d4710394755f841f94b7de8c2dd476fb1/hardware/SCH_SCH-ESP-VoCat-Base-MainBoard-V1_0_2026-03-11.pdf#page=2)和[PCB 丝印](https://gitee.com/esp-friends/esp-vocat-base/raw/1a9ca16d4710394755f841f94b7de8c2dd476fb1/hardware/PCB_PCB-ESP-VoCat-Base-MainBoard-V1_0_2026-03-11.pdf#page=1)，首轮建议通过转接线只接 1、3、4 脚，使用独立 UART2 接收数据。
 
 | H1 | 连接 | 首轮用途 |

@@ -88,6 +88,7 @@ def main():
         run('Performance evidence', [sys.executable, 'docs/evidence/check.py'])
         run('DeskBot scenarios', [sys.executable, 'tools/verify_replay.py'] +
             ([replay] if c_command else []))
+        run('S18 digital fit and release records', [sys.executable, 'tools/verify_s18.py'])
         run('Package links and provenance', [sys.executable, 'tools/verify_package.py'])
     except (OSError, RuntimeError) as error:
         results.append({'error': str(error)})
